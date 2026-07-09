@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>微信扫码支付</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent; /* Remove blue highlight on tap */
+        }
+        .wechat-green { background-color: #07c160; }
+        .active-scale:active { transform: scale(0.98); transition: transform 0.1s; }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+    <div id="app" class="w-full max-w-sm bg-white shadow-lg overflow-hidden h-screen sm:h-[600px] sm:rounded-2xl relative">
+        <!-- 头部 -->
+        <div class="h-14 bg-gray-100 flex items-center justify-between px-4 border-b border-gray-200">
+            <span class="font-bold text-lg">微信</span>
+            <div id="plus-btn" class="cursor-pointer text-2xl font-light hover:bg-gray-200 px-2 rounded active-scale">+</div>
+        </div>
+
+        <!-- 内容列表 -->
+        <div class="p-4 space-y-4">
+            <div class="h-20 bg-gray-50 rounded-lg flex items-center p-4 border border-gray-100">聊天列表模拟...</div>
+        </div>
+
+        <!-- 菜单 -->
+        <div id="menu" class="hidden absolute top-14 right-2 w-32 bg-gray-800 text-white rounded-lg shadow-xl z-20 overflow-hidden">
+            <div id="scan-btn" class="p-3 border-b border-gray-700 cursor-pointer hover:bg-gray-700 active:bg-gray-900">扫一扫</div>
+            <div class="p-3 cursor-pointer hover:bg-gray-700 active:bg-gray-900">收付款</div>
+        </div>
+
+        <!-- 扫码界面 -->
+        <div id="scan-view" class="hidden absolute inset-0 bg-black z-30 flex flex-col items-center justify-center text-white">
+            <div class="border-2 border-white w-48 h-48 mb-10 flex items-center justify-center rounded-sm">
+                <span class="text-sm">摄像头区域</span>
+            </div>
+            <p class="animate-pulse">正在识别二维码...</p>
+            <button id="close-scan" class="mt-10 px-6 py-2 border rounded-full hover:bg-white/10 active-scale">关闭</button>
+        </div>
+
+        <!-- 金额输入层 -->
+        <div id="amount-view" class="hidden absolute inset-0 bg-white z-40 p-6 flex flex-col items-center pt-20">
+            <h2 class="text-xl mb-8">向商家付款</h2>
+            <div class="w-full border-b-2 border-gray-300 pb-2 mb-2">
+                <span class="text-2xl">¥</span>
+                <input id="amount-input" type="number" inputmode="decimal" placeholder="0.00" class="text-4xl outline-none w-3/4 ml-2">
+            </div>
+            <div id="error-msg" class="text-red-500 text-sm h-6 mb-4 opacity-0 transition-opacity">请输入有效金额</div>
+            <button id="pay-btn" class="wechat-green text-white w-full py-3 rounded-lg font-bold active-scale">确认支付</button>
+        </div>
+
+        <!-- 支付成功层 -->
+        <div id="success-view" class="hidden absolute inset-0 bg-white z-50 flex flex-col items-center justify-center">
+            <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mb-4">
+                <span class="text-white text-3xl">✓</span>
+            </div>
+            <h2 class="text-2xl font-bold">支付成功</h2>
+            <button onclick="location.reload()" class="mt-10 text-blue-500 font-medium">返回首页</button>
+        </div>
+    </div>
+
+    <script>
+        const plusBtn = document.getElementById('plus-btn');
+        const menu = document.getElementById('menu');
+        const scanBtn = document.getElementById('scan-btn');
+        const scanView = document.getElementById('scan-view');
+        const closeScan = document.getElementById('close-scan');
+        const amountView = document.getElementById('amount-view');
+        const payBtn = document.getElementById('pay-btn');
+        const amountInput = document.getElementById('amount-input');
+        const errorMsg = document.getElementById('error-msg');
+        const successView = document.getElementById('success-view');
+
+        plusBtn.onclick = () => menu.classList.toggle('hidden');
+        
+        scanBtn.onclick = () => {
+            menu.classList.add('hidden');
+            scanView.classList.remove('hidden');
+            setTimeout(() => {
+                scanView.classList.add('hidden');
+                amountView.classList.remove('hidden');
+                amountInput.focus();
+            }, 1000);
+        };
+
+        closeScan.onclick = () => scanView.classList.add('hidden');
+
+        payBtn.onclick = () => {
+            if(amountInput.value > 0) {
+                errorMsg.classList.add('opacity-0');
+                amountView.classList.add('hidden');
+                successView.classList.remove('hidden');
+            } else {
+                errorMsg.classList.remove('opacity-0');
+            }
+        };
+    </script>
+</body>
+</html>
